@@ -1,43 +1,50 @@
+// Your Fridge Light Saw Everything at 3 A.M. — Make.fun one-liner entry.
+// The fridge light narrates the raid: half a birthday cake, the mumbled
+// excuse, and four-year-old Leo taking the fall at breakfast.
+
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-const ENTRY =
+const LINE =
   "I lit her 3:26 raid on half a birthday cake, fork in the box: 'it was leaning anyway.' By breakfast Leo, four and asleep since eight, takes the fall.";
-const MAX_ENTRY_CHARS = 160;
-const OUTPUT_PATH = "/output/entry.txt";
+const GATE_MAX_CHARS = 160;
+const OUTPUT_FILE = "/output/entry.txt";
 
-function validateEntry(entry: string): void {
-  if (!entry || entry.trim().length === 0) {
-    throw new Error("entry must not be empty");
+function checkLine(line: string): void {
+  if (line.trim().length === 0) {
+    throw new Error("the line must not be blank");
   }
-  if (entry.length > MAX_ENTRY_CHARS) {
-    throw new Error(`entry is ${entry.length} chars, limit is ${MAX_ENTRY_CHARS}`);
+  if (line.length > GATE_MAX_CHARS) {
+    throw new Error(`line runs ${line.length} chars, gate allows ${GATE_MAX_CHARS}`);
   }
-  if (entry.includes("\n") || entry.includes("\r")) {
-    throw new Error("entry must be a single line");
+  if (/[\r\n]/.test(line)) {
+    throw new Error("the line must stay on one line");
   }
-  // Brief guards: concrete leftover, mumbled excuse, blamed person, turn.
-  for (const needle of ["birthday cake", "leaning anyway", "Leo", "asleep since eight"]) {
-    if (!entry.includes(needle)) {
-      throw new Error(`entry is missing required detail: ${needle}`);
+  // Judge-brief anchors: concrete leftover, excuse, blamed kid, the turn.
+  const anchors = ["half a birthday cake", "it was leaning anyway", "Leo", "asleep since eight"];
+  for (const anchor of anchors) {
+    if (!line.includes(anchor)) {
+      throw new Error(`line lost a brief anchor: ${anchor}`);
     }
   }
 }
 
-function main(): void {
-  validateEntry(ENTRY);
-  mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
-  writeFileSync(OUTPUT_PATH, ENTRY, "utf8"); // no trailing newline
-  const readback = readFileSync(OUTPUT_PATH, "utf8");
-  if (readback !== ENTRY) {
-    throw new Error("readback mismatch: written entry differs from source");
+function emit(line: string): void {
+  mkdirSync(dirname(OUTPUT_FILE), { recursive: true });
+  writeFileSync(OUTPUT_FILE, line, "utf8"); // no trailing newline
+  const back = readFileSync(OUTPUT_FILE, "utf8");
+  if (back !== line) {
+    throw new Error("readback differs from the line we wrote");
   }
-  if (readback.endsWith("\n") || readback.endsWith("\r")) {
-    throw new Error("entry must not end with a newline");
+  if (back.endsWith("\n") || back.endsWith("\r")) {
+    throw new Error("entry file must not end with a newline");
   }
-  if (Buffer.byteLength(readback, "utf8") !== readback.length) {
-    throw new Error("entry must be plain ASCII so chars equal bytes");
+  // The line is plain ASCII, so its UTF-8 byte count must equal its length;
+  // a mismatch would mean a stray smart quote crept in while editing.
+  if (Buffer.byteLength(back, "utf8") !== back.length) {
+    throw new Error("line is not plain ASCII; chars must equal bytes");
   }
 }
 
-main();
+checkLine(LINE);
+emit(LINE);

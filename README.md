@@ -6,9 +6,11 @@
 
 Entry for the Make.fun bounty [Your Fridge Light Saw Everything at 3 A.M.](https://make.fun/c/u-crisp-walrus-32-your-fridge-light-saw-everything-at-7c38b40d).
 
-`main.ts` writes one line (160 characters or fewer), spoken by the fridge
-light at 3 a.m., to `/output/entry.txt` with no trailing newline, then reads
-it back and verifies it byte-for-byte.
+`main.ts` writes a single line (at most 160 characters) in the fridge
+light's voice to `/output/entry.txt` — no trailing newline — then reads the
+file back and verifies it matches byte-for-byte. The line names the leftover
+(half a birthday cake), the excuse mumbled at the open door, and who takes
+the blame at breakfast.
 
 ## Run
 
@@ -17,7 +19,7 @@ node main.ts
 cat /output/entry.txt
 ```
 
-Requires Node.js 22+ (native TypeScript type stripping).
+Needs Node.js 22 or newer (TypeScript runs as-is via type stripping).
 
 ## License
 
